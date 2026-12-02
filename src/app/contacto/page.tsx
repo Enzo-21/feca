@@ -32,7 +32,7 @@ export default function ContactoPage() {
             </h2>
             <p className="text-sm leading-relaxed text-graphite">
               Coordinamos tu pedido, el envío a todo el país y el medio de pago
-              por WhatsApp, con un vendedor asignado según tu provincia.
+              por WhatsApp con Meli, nuestra vendedora.
             </p>
             <a
               href={WHATSAPP_HREF}

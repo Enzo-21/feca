@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { useCart } from "@/components/cart/cart-provider";
 import { formatARS } from "@/lib/format";
-import { getSellerForProvince, provinces } from "@/lib/sellers";
+import { provinces, seller } from "@/lib/sellers";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type Step = "cart" | "checkout";
@@ -55,10 +55,8 @@ export default function CartDrawer() {
     setProvince("");
   };
 
-  const seller = province ? getSellerForProvince(province) : null;
-
   const message = useMemo(() => {
-    if (!seller) return "";
+    if (!province) return "";
     return buildOrderMessage({
       seller,
       lines: detailedItems.map(({ product, quantity, lineTotal }) => ({
@@ -70,7 +68,7 @@ export default function CartDrawer() {
       total: subtotal,
       province,
     });
-  }, [seller, detailedItems, subtotal, province]);
+  }, [detailedItems, subtotal, province]);
 
   const hasItems = detailedItems.length > 0;
 
@@ -178,8 +176,8 @@ export default function CartDrawer() {
                   Coordinamos tu envío
                 </p>
                 <p className="mt-1">
-                  Elegí tu provincia y te asignamos un vendedor para cerrar la
-                  compra por WhatsApp.
+                  Elegí tu provincia y cerrá la compra por WhatsApp con Meli,
+                  nuestra vendedora.
                 </p>
               </div>
 
@@ -214,10 +212,10 @@ export default function CartDrawer() {
                 </Select>
               </div>
 
-              {seller && (
+              {province && (
                 <div className="flex flex-col gap-4 rounded-2xl border border-brand/30 bg-brand-light/40 p-4">
                   <p className="text-sm leading-relaxed text-graphite">
-                    Tu vendedor asignado es{" "}
+                    Te atiende{" "}
                     <strong className="font-display text-brand">
                       {seller.name}
                     </strong>
@@ -252,7 +250,7 @@ export default function CartDrawer() {
             {step === "cart" ? (
               <>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  El envío y la forma de pago se coordinan con tu vendedor.
+                  El envío y la forma de pago se coordinan con Meli.
                 </p>
                 <Button
                   type="button"

@@ -52,7 +52,7 @@ test.describe("Comprar", () => {
     await expect(page.getByText("Tu carrito está vacío")).toBeVisible();
   });
 
-  test("agrega al carrito y llega hasta WhatsApp con vendedor asignado", async ({
+  test("agrega al carrito y llega hasta WhatsApp con Meli", async ({
     page,
   }) => {
     await page.goto("/comprar");
@@ -79,7 +79,7 @@ test.describe("Comprar", () => {
     ).toBeVisible();
 
     const wa = page.getByRole("link", { name: "Continuar por WhatsApp" });
-    await expect(wa).toHaveAttribute("href", /wa\.me\/5493516195674/);
+    await expect(wa).toHaveAttribute("href", /wa\.me\/5493513756982/);
     await expect(wa).toHaveAttribute("href", /FECA%20Creatina%20Monohidrato/);
   });
 

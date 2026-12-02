@@ -31,7 +31,7 @@ export const organization = {
   logo: `${SITE_URL}/icons/icon-512.png`,
   description:
     "FECA es una marca argentina de creatina monohidrato 200 mesh, pura y trazable, con certificado de análisis público por lote.",
-  whatsapp: "+5493516195674",
+  whatsapp: "+5493513756982",
   areaServed: "AR",
   // Completar SOLO con perfiles oficiales reales (p. ej. Instagram) cuando
   // existan. No inventar URLs: un `sameAs` falso rompe la confianza del modelo.

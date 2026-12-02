@@ -27,7 +27,7 @@ const LOTES_OUT_DIR = join(PUBLIC_DIR, "lotes");
 
 const SITE_URL = (process.env.SITE_URL ?? "https://www.creatinafeca.com.ar").replace(/\/$/, "");
 const SITE_NAME = "FECA";
-const WHATSAPP = "+5493516195674";
+const WHATSAPP = "+5493513756982";
 
 const url = (path) => `${SITE_URL}${path}`;
 

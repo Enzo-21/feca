@@ -12,7 +12,7 @@ import AddToCartButton from "@/components/cart/add-to-cart-button";
 export const metadata: Metadata = {
   title: "Comprar",
   description:
-    "Elegí tu FECA: creatina monohidrato pura en 300 g, 500 g o 1 kg. Coordiná tu compra por WhatsApp con un vendedor asignado por provincia.",
+    "Elegí tu FECA: creatina monohidrato pura en 300 g, 500 g o 1 kg. Coordiná tu compra por WhatsApp con Meli, nuestra vendedora.",
   alternates: { canonical: "/comprar" },
 };
 
