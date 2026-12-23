@@ -32,6 +32,17 @@ test.describe("Costo de envío", () => {
     expect(missingForFreeShipping(cheapest.price)).toBe(FREE_SHIPPING_FROM - cheapest.price);
   });
 
+  test("se cobra como máximo la tarifa de hasta 1 kg", () => {
+    // El pedido más pesado que todavía paga envío: la presentación más cara, sin llegar al mínimo.
+    const quantity = Math.ceil(FREE_SHIPPING_FROM / priciest.price) - 1;
+    const heavy = quoteShipping({ ...destination, items: [{ slug: priciest.slug, quantity }] });
+    const light = quoteShipping({ ...destination, items: [{ slug: cheapest.slug, quantity: 1 }] });
+    expect(priciest.grams * quantity).toBeGreaterThan(1000);
+    expect(heavy?.bandKg).toBeGreaterThan(1);
+    expect(heavy?.free).toBe(false);
+    expect(heavy?.cost).toEqual(light?.cost);
+  });
+
   test("desde el mínimo el envío es gratis en las dos modalidades", () => {
     const quantity = Math.ceil(FREE_SHIPPING_FROM / priciest.price);
     const quote = quoteShipping({ ...destination, items: [{ slug: priciest.slug, quantity }] });

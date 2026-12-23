@@ -12,8 +12,10 @@ import type { Province } from "@/lib/sellers";
  *
  * Última cotización: 2026-12-22.
  *
- * Se cotiza con el peso neto de cada presentación (`packageWeightG`) y el envío es
- * gratis desde `FREE_SHIPPING_FROM`: la diferencia con lo que cobra Correo la pone FECA.
+ * Al comprador se le cobra como máximo la tarifa del primer tramo (hasta 1 kg), pese lo
+ * que pese el pedido, y el envío es gratis desde `FREE_SHIPPING_FROM` (decisiones del
+ * dueño, 2026-12-23). La diferencia con lo que cobra Correo la pone FECA. El peso
+ * (neto, `packageWeightG`) solo decide si el paquete entra en la tabla.
  */
 export const SHIPPING_QUOTED_AT = "2026-12-22";
 
@@ -93,7 +95,9 @@ const PROVINCE_ZONE: Record<Province, ShippingZone> = {
 
 /**
  * Tramos de peso de MiCorreo (kg, inclusive) y costo en pesos por zona y modalidad.
- * Un pedido más pesado que el último tramo no se ofrece online (se coordina por WhatsApp).
+ * Al comprador se le cobra solo el primer tramo; los demás quedan como referencia de lo
+ * que le cuesta a FECA. Un pedido más pesado que el último tramo (10 kg) no se ofrece
+ * online (se coordina por WhatsApp).
  */
 const RATES: { maxKg: number; cost: Record<ShippingZone, Record<ShippingMethod, number>> }[] = [
   {
@@ -159,7 +163,7 @@ export type ShippingQuote = {
   weightG: number;
   /** Tramo de MiCorreo en el que cae el paquete (kg). */
   bandKg: number;
-  /** Lo que se le cobra al comprador (0 si el envío es gratis). */
+  /** Lo que se le cobra al comprador: la tarifa de hasta 1 kg, o 0 si el envío es gratis. */
   cost: Record<ShippingMethod, number>;
   /** El pedido llega a `FREE_SHIPPING_FROM`. */
   free: boolean;
@@ -212,7 +216,8 @@ export function quoteShipping({
   const band = RATES.find((rate) => weightG <= rate.maxKg * 1000);
   if (!band) return null;
   const zone = shippingZone(province, postalCode);
-  const raw = band.cost[zone];
+  // Tope: siempre la tarifa del primer tramo, aunque el paquete caiga en uno más pesado.
+  const raw = RATES[0].cost[zone];
   const free = missingForFreeShipping(itemsSubtotal(items)) === 0;
   const round = (value: number) => (free ? 0 : Math.ceil(value / ROUND_TO) * ROUND_TO);
   return {

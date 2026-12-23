@@ -66,13 +66,25 @@
   `packageWeightG`) y sin caja exterior: la bolsa ya viene protegida y la etiqueta va
   pegada encima. El comprador paga un poco menos y la diferencia la pone FECA; en
   MiCorreo se carga el peso real.
+- **Tope del envío (dueño, 2026-12-23):** al comprador se le cobra como máximo la tarifa
+  de hasta 1 kg de su zona y modalidad, pese lo que pese el pedido (p. ej. 10 × 1 kg paga
+  lo mismo que 1 × 300 g). Los tramos más pesados de la tabla quedan como referencia de
+  lo que cuesta; el límite de 10 kg para comprar online sigue.
 - **D5 resuelto (dueño, 2026-12-23):** envío gratis, en las dos modalidades, cuando los
   productos suman al menos $95.000 (`FREE_SHIPPING_FROM` en `src/lib/shipping.ts`). Con
   envío gratis la order de Mercado Pago va sin el ítem de envío (no acepta montos en 0).
 - **Mismo precio con cualquier medio de pago (dueño, 2026-12-23):** el que figura en la
   web, pague por transferencia o por Mercado Pago. Sin descuentos ni recargos.
-- **D2 (dueño, 2026-12-23):** el plazo de acreditación que deje más plata (la comisión
-  más baja, aunque se cobre a 30 días o más). Se elige en el panel de Mercado Pago.
+- **D9 resuelto (dueño, 2026-12-23):** una sola política en `src/lib/policies.ts`, que usan
+  `/comprar` (resumen) y `/terminos` (texto completo): mal estado o error → cambio o
+  reintegro con envío a cargo de FECA; arrepentimiento dentro de 10 días corridos
+  (Ley 24.240, art. 34) con el envase cerrado y el precinto intacto, envío de la
+  devolución a cargo de FECA (lo exige la ley; el dueño lo aceptó) y reintegro por el
+  mismo medio de pago. Ahí también viven los textos de envíos y pagos (mismo precio con
+  cualquier medio). Revisar con el contador junto con D8.
+- **D2 (dueño, 2026-12-23):** el plazo de acreditación que deje más plata. Configurado el
+  mismo día en Mercado Pago → Costos y cuotas → Checkout: **35 días, 1,56 %** + IVA (las
+  otras opciones: al instante 6,60 %, 10 días 4,60 %, 18 días 3,55 %, que era el anterior).
 
 
 ---
@@ -110,14 +122,14 @@ Nada de esto lo puede hacer un agente; bloquea las fases indicadas.
 | # | Qué | Para qué | Bloquea |
 | --- | --- | --- | --- |
 | D1 | ✅ CREATINAFECA. **Cuenta de Mercado Pago que cobra** (¿la de FECA? ¿la del dueño?) y sus credenciales de producción y de prueba (panel *Tus integraciones* → crear aplicación *Checkout Pro*). | Crear los pagos. | Fase 3 |
-| D2 | ✅ El de menor comisión (a configurar en el panel de MP). **Plazo de acreditación** elegido en Mercado Pago (al instante ≈ 6,29 % + IVA … 35 días ≈ 1,49 % + IVA; confirmar en el panel). | Margen. No cambia el código. | — |
+| D2 | ✅ 35 días, 1,56 % (configurado 2026-12-23). **Plazo de acreditación** elegido en Mercado Pago (al instante ≈ 6,29 % + IVA … 35 días ≈ 1,49 % + IVA; confirmar en el panel). | Margen. No cambia el código. | — |
 | D3 | ✅ Peso neto, sin caja. **Peso y medidas de la caja** de cada presentación ya embalada (300 g, 500 g, 1 kg) y de combinaciones típicas (p. ej. 2 × 1 kg). | Calcular el envío. | Fase 1 |
 | D4 | ✅ (ver hallazgos) **Tabla de envío** (§3): cotizar en MiCorreo desde el CP de origen (Córdoba) a domicilio y a sucursal, por tramo de peso. Elegir entre *tarifa por zona* o *tarifa única nacional*. | Precio del envío. | Fase 1 |
 | D5 | ✅ Desde $95.000. **Envío gratis** a partir de cierto monto: ¿sí/no y desde cuánto? | Regla en la tabla. | Fase 1 |
 | D6 | ✅ (ver hallazgos) **Campos exactos del formulario de MiCorreo** (abrir un envío nuevo y anotar cuáles son obligatorios). El §4 propone una lista; hay que confirmarla contra el formulario real. | Que no falte ningún dato al cargar. | Fase 2 |
 | D7 | ✅ Resend con `creatinafeca.com.ar` verificado; avisos a `ORDER_NOTIFY_EMAIL`. **Mail donde llegan los pedidos** y alta en un servicio de envío de mails (recomendado: Resend, plan gratis) con el dominio `creatinafeca.com.ar` verificado (registros DNS). | Avisos de pedido y confirmación al comprador. | Fase 3 |
 | D8 | **Cumplimiento legal** (consultarlo con el contador): QR de *Data Fiscal* de ARCA en el sitio, **botón de arrepentimiento** (Res. 424/2020) y facturación de las ventas online. | Vender online en regla; Merchant Center también lo mira. | Fase 4 |
-| D9 | **Política de cambios real.** Hoy `/comprar` dice "podés cambiarlo sin preguntas" y `/terminos` dice "si llega en mal estado o no coincide". Hay que elegir una sola. | Coherencia legal y requisito de Google. | Fase 4–5 |
+| D9 | ✅ Fuente única `src/lib/policies.ts` (ver hallazgos). **Política de cambios real.** Hoy `/comprar` dice "podés cambiarlo sin preguntas" y `/terminos` dice "si llega en mal estado o no coincide". Hay que elegir una sola. | Coherencia legal y requisito de Google. | Fase 4–5 |
 | D10 | ✅ Pro. Plan de Vercel: confirmar que el plan contratado permite uso comercial (Hobby es solo personal). | Evitar problemas con Vercel. | — |
 
 ---

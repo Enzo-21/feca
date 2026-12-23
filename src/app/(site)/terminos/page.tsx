@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageHero from "@/components/page-hero";
 import Prose from "@/components/prose";
 import Reveal from "@/components/reveal";
+import { paymentPolicy, returnPolicy, shippingPolicy } from "@/lib/policies";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
@@ -39,28 +40,20 @@ export default function TerminosPage() {
                 consultá a un profesional antes de consumir.
               </p>
 
-              <h2>Precios y pagos</h2>
-              <p>
-                Los precios se expresan en pesos argentinos y pueden
-                actualizarse sin aviso previo. El precio vigente es el que se
-                confirma al coordinar la compra. Los medios de pago disponibles
-                se informan por WhatsApp al momento de cerrar el pedido.
-              </p>
+              <h2>{paymentPolicy.title}</h2>
+              {paymentPolicy.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
 
-              <h2>Envíos</h2>
-              <p>
-                Realizamos envíos a todo el territorio argentino. Los plazos y
-                costos de envío se informan al confirmar el pedido, según la
-                localidad de destino.
-              </p>
+              <h2>{shippingPolicy.title}</h2>
+              {shippingPolicy.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
 
-              <h2>Cambios y devoluciones</h2>
-              <p>
-                Si el producto llega en mal estado o no coincide con lo
-                solicitado, escribinos para coordinar un reemplazo o la
-                devolución correspondiente, conforme al derecho de consumo
-                vigente.
-              </p>
+              <h2>{returnPolicy.title}</h2>
+              {returnPolicy.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
 
               <h2>Propiedad intelectual</h2>
               <p>
