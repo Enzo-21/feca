@@ -75,6 +75,12 @@
   envío gratis la order de Mercado Pago va sin el ítem de envío (no acepta montos en 0).
 - **Mismo precio con cualquier medio de pago (dueño, 2026-12-23):** el que figura en la
   web, pague por transferencia o por Mercado Pago. Sin descuentos ni recargos.
+- **Código postal validado contra la provincia (2026-12-23):** `src/lib/postal-codes.ts`
+  (generado; 2.664 CP de 4 dígitos por provincia, del buscador de CPA de Correo según el
+  relevamiento del gist `lucasvazq/c4723278…`, 2024-12). Sin datos de CABA ni Jujuy: CABA
+  usa 1000–1499 y Jujuy 4500–4699 (aproximado). `postalCodeError` corre en vivo en el
+  formulario y en el servidor: CP inexistente → «No encontramos…»; de otra provincia →
+  «no corresponde». Si un comprador real cae afuera, el mensaje lo manda a WhatsApp.
 - **D9 resuelto (dueño, 2026-12-23):** una sola política en `src/lib/policies.ts`, que usan
   `/comprar` (resumen) y `/terminos` (texto completo): mal estado o error → cambio o
   reintegro con envío a cargo de FECA; arrepentimiento dentro de 10 días corridos

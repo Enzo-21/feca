@@ -1,5 +1,6 @@
 import { provinces, type Province } from "@/lib/sellers";
 import { PROVINCE_CODE, type ShippingItem, type ShippingMethod } from "@/lib/shipping";
+import { provincesForPostalCode } from "@/lib/postal-codes";
 import { getProduct } from "@/lib/products";
 
 /**
@@ -64,6 +65,26 @@ export function normalizePostalCode(value: string): { cp: string; provinceLetter
   return null;
 }
 
+/**
+ * Error del código postal, o `null` si está bien. La misma regla en el formulario (en
+ * vivo) y en el servidor: el CP tiene que existir y ser de la provincia elegida
+ * (`src/lib/postal-codes.ts`, del buscador de Correo); con el CPA, además, la letra.
+ */
+export function postalCodeError(value: string, province?: string): string | null {
+  const postal = normalizePostalCode(value);
+  if (!postal) return "Código postal de 4 dígitos (o el CPA, p. ej. X5000ABC).";
+  const owners = provincesForPostalCode(Number(postal.cp));
+  if (owners.length === 0) {
+    return "No encontramos ese código postal. Revisalo (o escribinos por WhatsApp).";
+  }
+  if (!province || !(province in PROVINCE_CODE)) return null;
+  const wrongLetter = postal.provinceLetter && postal.provinceLetter !== PROVINCE_CODE[province as Province];
+  if (wrongLetter || !owners.includes(province as Province)) {
+    return "El código postal no corresponde a la provincia elegida.";
+  }
+  return null;
+}
+
 export function parseCheckout(input: Record<string, unknown>): {
   data?: CheckoutData;
   errors: CheckoutErrors;
@@ -108,11 +129,8 @@ export function parseCheckout(input: Record<string, unknown>): {
   if (city.length < 2 || city.length > LIMITS.city) errors.city = "Escribí tu localidad.";
 
   const postal = normalizePostalCode(clean(input.postalCode));
-  if (!postal) {
-    errors.postalCode = "Código postal de 4 dígitos (o el CPA, p. ej. X5000ABC).";
-  } else if (province && postal.provinceLetter && postal.provinceLetter !== PROVINCE_CODE[province]) {
-    errors.postalCode = "El código postal no corresponde a la provincia elegida.";
-  }
+  const postalError = postalCodeError(clean(input.postalCode), province ?? undefined);
+  if (postalError) errors.postalCode = postalError;
 
   const street = clean(input.street);
   const streetNumber = clean(input.streetNumber).toUpperCase();

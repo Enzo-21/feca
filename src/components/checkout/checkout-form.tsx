@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useMemo, useState, type ReactNode } from "react";
-import { Loader2, Lock, MessageCircle } from "lucide-react";
+import { ChevronDown, Loader2, Lock, MessageCircle } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
 import { startCheckout, type CheckoutState } from "@/app/(site)/checkout/actions";
-import { LIMITS, normalizePostalCode, type CheckoutField } from "@/lib/checkout-schema";
+import { LIMITS, normalizePostalCode, postalCodeError, type CheckoutField } from "@/lib/checkout-schema";
 import { formatARS } from "@/lib/format";
 import { provinces, seller, type Province } from "@/lib/sellers";
 import {
@@ -73,6 +73,7 @@ export default function CheckoutForm({
   );
   const [province, setProvince] = useState<string>(v.province ?? "");
   const [postalCode, setPostalCode] = useState<string>(v.postalCode ?? "");
+  const [postalTouched, setPostalTouched] = useState(false);
 
   const items = useMemo(
     () => detailedItems.map(({ product, quantity }) => ({ slug: product.slug, quantity })),
@@ -81,17 +82,23 @@ export default function CheckoutForm({
 
   const quote = useMemo(() => {
     const cp = normalizePostalCode(postalCode);
-    if (!cp || !(provinces as readonly string[]).includes(province)) return null;
+    if (!cp || postalCodeError(postalCode, province) || !(provinces as readonly string[]).includes(province)) {
+      return null;
+    }
     return quoteShipping({ province: province as Province, postalCode: cp.cp, items });
   }, [province, postalCode, items]);
 
   const shipping = quote ? quote.cost[method] : null;
   const total = shipping === null ? null : subtotal + shipping;
 
-  const err = (field: CheckoutField) =>
-    errors[field]
-      ? { "aria-invalid": true as const, "aria-describedby": `${field}-error` }
-      : {};
+  // El CP se valida en vivo: al salir del campo, o enseguida si ya tiene más de 4 dígitos.
+  const showPostalError = postalTouched || /^\d{5,}$/.test(postalCode.trim());
+  const postalError = showPostalError
+    ? (postalCodeError(postalCode, province) ?? undefined)
+    : errors.postalCode;
+
+  const err = (field: CheckoutField, message = errors[field]) =>
+    message ? { "aria-invalid": true as const, "aria-describedby": `${field}-error` } : {};
 
   if (detailedItems.length === 0) {
     return (
@@ -175,7 +182,11 @@ export default function CheckoutForm({
                   </span>
                 </span>
                 <span className="pl-6 text-sm text-graphite">
-                  {quote ? formatShippingCost(quote.cost[option]) : "Completá provincia y CP"}
+                  {quote
+                    ? formatShippingCost(quote.cost[option])
+                    : postalError
+                      ? "Revisá el código postal"
+                      : "Completá provincia y CP"}
                 </span>
               </label>
             ))}
@@ -183,20 +194,25 @@ export default function CheckoutForm({
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="province" label="Provincia" error={errors.province}>
-              <select id="province" name="province" autoComplete="address-level1" required
-                value={province} onChange={(event) => setProvince(event.target.value)}
-                className={inputClass} {...err("province")}>
-                <option value="">Elegí tu provincia</option>
-                {provinces.map((name) => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select id="province" name="province" autoComplete="address-level1" required
+                  value={province} onChange={(event) => setProvince(event.target.value)}
+                  className={`${inputClass} appearance-none pr-11`} {...err("province")}>
+                  <option value="">Elegí tu provincia</option>
+                  {provinces.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
             </Field>
-            <Field id="postalCode" label="Código postal" error={errors.postalCode}>
+            <Field id="postalCode" label="Código postal" error={postalError}>
               <input id="postalCode" name="postalCode" autoComplete="postal-code" required
                 placeholder="5000" maxLength={9} value={postalCode}
                 onChange={(event) => setPostalCode(event.target.value)}
-                className={inputClass} {...err("postalCode")} />
+                onBlur={() => setPostalTouched(true)}
+                className={inputClass} {...err("postalCode", postalError)} />
             </Field>
           </div>
 
