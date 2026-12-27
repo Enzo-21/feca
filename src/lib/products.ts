@@ -8,6 +8,13 @@ export type Product = {
   grams: number;
   size: string;
   servings: number;
+  /**
+   * Peso con el que se COTIZA el envío, en gramos (`src/lib/shipping.ts`). Es el peso
+   * neto a propósito (decisión del dueño, 2026-12-23): la bolsa ya viene protegida y
+   * la etiqueta va pegada encima, así que no hay caja; el excedente del peso real lo
+   * pone FECA. En MiCorreo se carga el peso real del paquete.
+   */
+  packageWeightG: number;
   discountPct: number;
   badge?: string;
   featured?: boolean;
@@ -23,6 +30,7 @@ export const products: Product[] = [
     image: "/images/producto-creatina-300g.jpg",
     price: 19000,
     grams: 300,
+    packageWeightG: 300,
     size: "300 g",
     servings: 60,
     discountPct: 0,
@@ -37,6 +45,7 @@ export const products: Product[] = [
     image: "/images/producto-creatina-500g.jpg",
     price: 28000,
     grams: 500,
+    packageWeightG: 500,
     size: "500 g",
     servings: 100,
     discountPct: 15,
@@ -52,6 +61,7 @@ export const products: Product[] = [
     image: "/images/producto-creatina-1kg.jpg",
     price: 45000,
     grams: 1000,
+    packageWeightG: 1000,
     size: "1 kg",
     servings: 200,
     discountPct: 25,

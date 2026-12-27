@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MenuIcon, XIcon } from "lucide-react";
+import { MenuIcon, UserRound, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import CartButton from "@/components/cart/cart-button";
@@ -15,7 +15,7 @@ const navLinks = [
   { href: "/creatina", label: "Aprender" },
 ];
 
-export default function Header() {
+export default function Header({ accounts = false }: { accounts?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -74,6 +74,18 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {accounts && (
+            <Link
+              href="/cuenta"
+              aria-label="Mi cuenta"
+              className={cn(
+                "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white transition-colors hover:text-brand",
+                isActive("/cuenta") ? "text-brand" : "text-graphite"
+              )}
+            >
+              <UserRound className="h-5 w-5" />
+            </Link>
+          )}
           <CartButton />
           <a
             href="/comprar"

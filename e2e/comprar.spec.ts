@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { returnPolicy } from "../src/lib/policies";
 import {
   formattedPrices,
   formattedPriceBySize,
@@ -105,13 +106,23 @@ test.describe("Comprar", () => {
     ).toBeVisible();
   });
 
+  test("la política de devoluciones es la misma en /comprar y /terminos", async ({ page }) => {
+    await page.goto("/comprar");
+    await expect(page.getByText(returnPolicy.summary)).toBeVisible();
+    await page.goto("/terminos");
+    await expect(page.getByRole("heading", { name: returnPolicy.title })).toBeVisible();
+    for (const text of returnPolicy.paragraphs) {
+      await expect(page.getByText(text)).toBeVisible();
+    }
+  });
+
   test("muestra perks y CTA final a /calidad", async ({ page }) => {
     await page.goto("/comprar");
 
     for (const perk of [
       "Envío a todo el país",
       "Calidad trazable",
-      "Satisfacción garantizada",
+      returnPolicy.title,
     ]) {
       await expect(page.getByRole("heading", { name: perk })).toBeVisible();
     }

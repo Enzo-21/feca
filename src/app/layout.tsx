@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Zen_Dots } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
-import { CartProvider } from "@/components/cart/cart-provider";
-import CartDrawer from "@/components/cart/cart-drawer";
-import JsonLd from "@/components/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { OG_IMAGE_ALT, OG_IMAGE_TWITTER, ogImages } from "@/lib/seo";
-import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -82,15 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${montserrat.variable} ${zenDots.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <JsonLd data={[organizationSchema(), websiteSchema()]} />
-        <CartProvider>
-          <Header />
-          <main className="flex flex-1 flex-col">{children}</main>
-          <Footer />
-          <CartDrawer />
-        </CartProvider>
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

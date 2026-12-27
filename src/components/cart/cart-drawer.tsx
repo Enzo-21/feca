@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
+  CreditCard,
   MessageCircle,
   Minus,
   Plus,
@@ -31,11 +32,17 @@ import {
 import { useCart } from "@/components/cart/cart-provider";
 import { formatARS } from "@/lib/format";
 import { provinces, seller } from "@/lib/sellers";
+import { FREE_SHIPPING_FROM } from "@/lib/shipping";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type Step = "cart" | "checkout";
 
-export default function CartDrawer() {
+export default function CartDrawer({
+  onlineCheckout = false,
+}: {
+  /** Muestra «Pagar online» (Mercado Pago + Correo Argentino) además de WhatsApp. */
+  onlineCheckout?: boolean;
+}) {
   const {
     detailedItems,
     isOpen,
@@ -171,9 +178,33 @@ export default function CartDrawer() {
             </ul>
           ) : (
             <div className="flex flex-col gap-5">
+              {onlineCheckout && (
+                <div className="flex flex-col gap-3 rounded-2xl border border-brand/30 bg-brand-light/40 p-4">
+                  <p className="text-sm leading-relaxed text-graphite">
+                    <strong className="font-semibold uppercase tracking-wide text-ink">
+                      Pagá online
+                    </strong>{" "}
+                    con Mercado Pago y recibilo por Correo Argentino, a
+                    domicilio o en sucursal. Envío gratis desde{" "}
+                    {formatARS(FREE_SHIPPING_FROM)}.
+                  </p>
+                  <Link
+                    href="/checkout"
+                    onClick={() => {
+                      closeCart();
+                      resetCheckout();
+                    }}
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-bold uppercase tracking-[1px] text-white transition-colors hover:bg-brand-dark"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Pagar online
+                  </Link>
+                </div>
+              )}
+
               <div className="rounded-2xl bg-feather p-4 text-sm leading-relaxed text-graphite">
                 <p className="font-semibold uppercase tracking-wide text-ink">
-                  Coordinamos tu envío
+                  {onlineCheckout ? "O coordiná por WhatsApp" : "Coordinamos tu envío"}
                 </p>
                 <p className="mt-1">
                   Elegí tu provincia y cerrá la compra por WhatsApp con Meli,
@@ -250,7 +281,9 @@ export default function CartDrawer() {
             {step === "cart" ? (
               <>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  El envío y la forma de pago se coordinan con Meli.
+                  {onlineCheckout
+                    ? "Pagá online con Mercado Pago o coordiná con Meli por WhatsApp."
+                    : "El envío y la forma de pago se coordinan con Meli."}
                 </p>
                 <Button
                   type="button"

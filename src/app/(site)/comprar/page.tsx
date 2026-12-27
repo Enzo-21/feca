@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Truck, ShieldCheck, RotateCcw, FileText, Download } from "lucide-react";
 import { products } from "@/lib/products";
 import { formatARS } from "@/lib/format";
+import { returnPolicy, shippingPolicy } from "@/lib/policies";
 import Reveal from "@/components/reveal";
 import { CtaButton } from "@/components/cta-button";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ const perks = [
   {
     icon: Truck,
     title: "Envío a todo el país",
-    text: "Despachamos en 24/48 h con seguimiento del pedido.",
+    text: shippingPolicy.summary,
   },
   {
     icon: ShieldCheck,
@@ -29,8 +30,8 @@ const perks = [
   },
   {
     icon: RotateCcw,
-    title: "Satisfacción garantizada",
-    text: "Si no estás conforme, podés cambiarlo sin preguntas.",
+    title: returnPolicy.title,
+    text: returnPolicy.summary,
   },
 ];
 
