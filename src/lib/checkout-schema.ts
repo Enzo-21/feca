@@ -65,21 +65,26 @@ export function normalizePostalCode(value: string): { cp: string; provinceLetter
   return null;
 }
 
+/** Los CP argentinos de 4 dígitos van de 1000 (CABA) a 9421 (Tierra del Fuego). */
+const POSTAL_CODE_RANGE = { min: 1000, max: 9499 };
+
 /**
  * Error del código postal, o `null` si está bien. La misma regla en el formulario (en
- * vivo) y en el servidor: el CP tiene que existir y ser de la provincia elegida
- * (`src/lib/postal-codes.ts`, del buscador de Correo); con el CPA, además, la letra.
+ * vivo) y en el servidor. La lista de `src/lib/postal-codes.ts` está incompleta (le
+ * faltan CP reales, p. ej. 5019 de Córdoba), así que solo se usa para rechazar un CP que
+ * figura en OTRA provincia y no en la elegida; un CP que no está en la lista se acepta.
  */
 export function postalCodeError(value: string, province?: string): string | null {
   const postal = normalizePostalCode(value);
   if (!postal) return "Código postal de 4 dígitos (o el CPA, p. ej. X5000ABC).";
-  const owners = provincesForPostalCode(Number(postal.cp));
-  if (owners.length === 0) {
-    return "No encontramos ese código postal. Revisalo (o escribinos por WhatsApp).";
+  const number = Number(postal.cp);
+  if (number < POSTAL_CODE_RANGE.min || number > POSTAL_CODE_RANGE.max) {
+    return "Ese código postal no existe. Revisalo.";
   }
   if (!province || !(province in PROVINCE_CODE)) return null;
   const wrongLetter = postal.provinceLetter && postal.provinceLetter !== PROVINCE_CODE[province as Province];
-  if (wrongLetter || !owners.includes(province as Province)) {
+  const owners = provincesForPostalCode(number);
+  if (wrongLetter || (owners.length > 0 && !owners.includes(province as Province))) {
     return "El código postal no corresponde a la provincia elegida.";
   }
   return null;

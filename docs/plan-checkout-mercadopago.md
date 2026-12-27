@@ -79,8 +79,17 @@
   (generado; 2.664 CP de 4 dígitos por provincia, del buscador de CPA de Correo según el
   relevamiento del gist `lucasvazq/c4723278…`, 2024-12). Sin datos de CABA ni Jujuy: CABA
   usa 1000–1499 y Jujuy 4500–4699 (aproximado). `postalCodeError` corre en vivo en el
-  formulario y en el servidor: CP inexistente → «No encontramos…»; de otra provincia →
-  «no corresponde». Si un comprador real cae afuera, el mensaje lo manda a WhatsApp.
+  formulario y en el servidor. La lista está incompleta (faltaba 5019, Córdoba capital):
+  un CP que no figura se ACEPTA (solo se revisa formato y rango 1000–9499); se rechaza solo
+  si figura en otra provincia y no en la elegida («no corresponde»).
+- **Buscador de direcciones con Google (dueño, 2026-12-23):** Places API (New) desde el
+  servidor (`src/lib/places.ts`, ruta `/api/direcciones`, componente
+  `src/components/checkout/address-search.tsx`). El comprador escribe, ve sugerencias (espera
+  de 300 ms) y al elegir se completan calle, altura, localidad, provincia y CP; todo sigue
+  editable. Clave `GOOGLE_MAPS_API_KEY` (proyecto `feca-web` de Google Cloud, cuenta de
+  FECA, restringida a Places API (New); Config en Vercel), nunca en el navegador. Una
+  sesión de Google por dirección elegida; límite de 150 consultas cada 15 min por IP. Sin
+  la clave el buscador no aparece.
 - **D9 resuelto (dueño, 2026-12-23):** una sola política en `src/lib/policies.ts`, que usan
   `/comprar` (resumen) y `/terminos` (texto completo): mal estado o error → cambio o
   reintegro con envío a cargo de FECA; arrepentimiento dentro de 10 días corridos

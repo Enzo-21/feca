@@ -4,6 +4,7 @@ import PageHero from "@/components/page-hero";
 import CheckoutForm from "@/components/checkout/checkout-form";
 import { currentSession, isAccountsEnabled } from "@/lib/accounts";
 import { isOnlineCheckoutEnabled } from "@/lib/orders";
+import { isPlacesConfigured } from "@/lib/places";
 
 export const metadata: Metadata = {
   title: "Pagar online",
@@ -25,7 +26,7 @@ export default async function CheckoutPage() {
       <section className="px-3 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-2 lg:px-0">
           {enabled ? (
-            <CheckoutForm accounts={accounts} sessionEmail={session?.email ?? null} />
+            <CheckoutForm accounts={accounts} sessionEmail={session?.email ?? null} addressSearch={isPlacesConfigured()} />
           ) : (
             <div className="rounded-3xl bg-white p-6 text-graphite shadow-sm sm:p-10">
               <p>

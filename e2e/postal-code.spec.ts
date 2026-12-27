@@ -10,6 +10,8 @@ test.describe("Código postal", () => {
     expect(postalCodeError("1425", "Ciudad Autónoma de Buenos Aires")).toBeNull();
     expect(postalCodeError("4600", "Jujuy")).toBeNull();
     expect(postalCodeError("9410", "Tierra del Fuego")).toBeNull();
+    // Real pero ausente de la lista (incompleta): no se rechaza.
+    expect(postalCodeError("5019", "Córdoba")).toBeNull();
   });
 
   test("rechaza un CP de otra provincia", () => {
@@ -18,13 +20,13 @@ test.describe("Código postal", () => {
     expect(postalCodeError("5500", "Ciudad Autónoma de Buenos Aires")).toMatch(/no corresponde/);
   });
 
-  test("rechaza un CP que no existe o con formato inválido", () => {
-    expect(postalCodeError("0123", "Córdoba")).toMatch(/No encontramos/);
-    expect(postalCodeError("9999")).toMatch(/No encontramos/);
+  test("rechaza un CP fuera de rango o con formato inválido", () => {
+    expect(postalCodeError("0123", "Córdoba")).toMatch(/no existe/);
+    expect(postalCodeError("9999")).toMatch(/no existe/);
     expect(postalCodeError("123123", "Córdoba")).toMatch(/4 dígitos/);
   });
 
-  test("sin provincia elegida solo exige que el CP exista", () => {
+  test("sin provincia elegida solo revisa formato y rango", () => {
     expect(postalCodeError("1900")).toBeNull();
   });
 });

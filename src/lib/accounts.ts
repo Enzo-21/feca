@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { collection, isDatabaseConfigured } from "@/lib/db";
 import { emailHtml, isMailConfigured, sendMail } from "@/lib/mail";
+import { isIpRateLimited } from "@/lib/rate-limit";
 import {
   checkOtp,
   generateOtpCode,
@@ -68,34 +69,6 @@ export async function registerCustomer(email: string, source: CustomerDoc["sourc
     { $setOnInsert: { email, createdAt: new Date(), source, ...(name ? { name } : {}) } },
     { upsert: true }
   );
-}
-
-// ---------------------------------------------------------------- límite por IP
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
-}
-
-type RateDoc = { _id: string; count: number; expiresAt: Date };
-
-async function isIpRateLimited(rule: { name: string; limit: number; windowMs: number }): Promise<boolean> {
-  const now = new Date();
-  const limits = await collection<RateDoc>("rate_limits");
-  const live = { $gt: ["$expiresAt", now] };
-  const doc = await limits.findOneAndUpdate(
-    { _id: `${rule.name}:${await clientIp()}` },
-    [
-      {
-        $set: {
-          count: { $cond: [live, { $add: ["$count", 1] }, 1] },
-          expiresAt: { $cond: [live, "$expiresAt", new Date(now.getTime() + rule.windowMs)] },
-        },
-      },
-    ],
-    { upsert: true, returnDocument: "after" }
-  );
-  return (doc?.count ?? 0) > rule.limit;
 }
 
 // ---------------------------------------------------------------- códigos

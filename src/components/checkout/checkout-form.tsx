@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useMemo, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Loader2, Lock, MessageCircle } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
+import AddressSearch from "@/components/checkout/address-search";
 import { startCheckout, type CheckoutState } from "@/app/(site)/checkout/actions";
 import { LIMITS, normalizePostalCode, postalCodeError, type CheckoutField } from "@/lib/checkout-schema";
 import { formatARS } from "@/lib/format";
+import type { AddressFields } from "@/lib/places";
 import { provinces, seller, type Province } from "@/lib/sellers";
 import {
   CORREO_BRANCH_FINDER_URL,
@@ -59,9 +61,12 @@ function Field({
 export default function CheckoutForm({
   accounts,
   sessionEmail,
+  addressSearch = false,
 }: {
   accounts: boolean;
   sessionEmail: string | null;
+  /** Muestra el buscador de direcciones de Google (si está `GOOGLE_MAPS_API_KEY`). */
+  addressSearch?: boolean;
 }) {
   const { detailedItems, subtotal } = useCart();
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
@@ -74,6 +79,21 @@ export default function CheckoutForm({
   const [province, setProvince] = useState<string>(v.province ?? "");
   const [postalCode, setPostalCode] = useState<string>(v.postalCode ?? "");
   const [postalTouched, setPostalTouched] = useState(false);
+  const cityRef = useRef<HTMLInputElement>(null);
+  const streetRef = useRef<HTMLInputElement>(null);
+  const streetNumberRef = useRef<HTMLInputElement>(null);
+
+  /** Completa con la dirección elegida en el buscador (los campos siguen editables). */
+  function fillAddress(fields: AddressFields) {
+    if (fields.province) setProvince(fields.province);
+    if (fields.postalCode) {
+      setPostalCode(fields.postalCode);
+      setPostalTouched(true);
+    }
+    if (fields.city && cityRef.current) cityRef.current.value = fields.city;
+    if (fields.street && streetRef.current) streetRef.current.value = fields.street;
+    if (fields.streetNumber && streetNumberRef.current) streetNumberRef.current.value = fields.streetNumber;
+  }
 
   const items = useMemo(
     () => detailedItems.map(({ product, quantity }) => ({ slug: product.slug, quantity })),
@@ -192,6 +212,8 @@ export default function CheckoutForm({
             ))}
           </div>
 
+          {addressSearch && <AddressSearch onSelect={fillAddress} />}
+
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="province" label="Provincia" error={errors.province}>
               <div className="relative">
@@ -228,7 +250,7 @@ export default function CheckoutForm({
           )}
 
           <Field id="city" label="Localidad" error={errors.city}>
-            <input id="city" name="city" autoComplete="address-level2" required maxLength={LIMITS.city}
+            <input ref={cityRef} id="city" name="city" autoComplete="address-level2" required maxLength={LIMITS.city}
               defaultValue={v.city} className={inputClass} {...err("city")} />
           </Field>
 
@@ -236,11 +258,11 @@ export default function CheckoutForm({
             <>
               <div className="grid grid-cols-[1fr_120px] gap-3">
                 <Field id="street" label="Calle" error={errors.street}>
-                  <input id="street" name="street" autoComplete="address-line1" required
+                  <input ref={streetRef} id="street" name="street" autoComplete="address-line1" required
                     maxLength={LIMITS.street} defaultValue={v.street} className={inputClass} {...err("street")} />
                 </Field>
                 <Field id="streetNumber" label="Altura" error={errors.streetNumber}>
-                  <input id="streetNumber" name="streetNumber" inputMode="numeric" required placeholder="1234"
+                  <input ref={streetNumberRef} id="streetNumber" name="streetNumber" inputMode="numeric" required placeholder="1234"
                     maxLength={LIMITS.streetNumber} defaultValue={v.streetNumber} className={inputClass}
                     {...err("streetNumber")} />
                 </Field>

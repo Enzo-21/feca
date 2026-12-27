@@ -21,6 +21,11 @@ test.describe("Checkout sin credenciales", () => {
     await expect(page.getByRole("link", { name: "Pagar online" })).toHaveCount(0);
   });
 
+  test("el buscador de direcciones no responde sin clave de Google", async ({ request }) => {
+    const response = await request.get("/api/direcciones?q=Av.%20Col%C3%B3n%201234&s=sesion-de-prueba");
+    expect(response.status()).toBe(503);
+  });
+
   test("/checkout/resultado sin pedido no rompe", async ({ page }) => {
     await page.goto("/checkout/resultado?pedido=FECA-20260101-ABCD");
     await expect(page.getByTestId("checkout-result")).toBeVisible();

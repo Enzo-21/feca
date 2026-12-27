@@ -28,6 +28,6 @@ export default defineConfig({
     reuseExistingServer: false,
     // Los e2e corren sin credenciales, en local igual que en la nube: las variables vacías
     // tienen prioridad sobre `.env.local` (Next no pisa las que ya existen).
-    env: { MP_ACCESS_TOKEN: "", MONGODB_URI: "", RESEND_API_KEY: "", MAIL_FROM: "" },
+    env: { MP_ACCESS_TOKEN: "", MONGODB_URI: "", RESEND_API_KEY: "", MAIL_FROM: "", GOOGLE_MAPS_API_KEY: "" },
   },
 });
